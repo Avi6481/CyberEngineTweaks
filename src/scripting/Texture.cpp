@@ -65,7 +65,7 @@ std::shared_ptr<Texture> Texture::Load(const std::string& acPath)
     HRESULT hr = d3d_device->CreateCommittedResource(&props, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COPY_DEST, nullptr, IID_PPV_ARGS(&pTexture));
     if (FAILED(hr))
     {
-        spdlog::error("failed to create texture for {}", acPath);
+        spdlog::error("failed to create {}x{} texture for {} (hr {:#010x})", image_width, image_height, acPath, static_cast<uint32_t>(hr));
         stbi_image_free(image_data);
         return {};
     }
@@ -93,7 +93,7 @@ std::shared_ptr<Texture> Texture::Load(const std::string& acPath)
     hr = d3d_device->CreateCommittedResource(&props, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&uploadBuffer));
     if (FAILED(hr))
     {
-        spdlog::error("failed to create upload buffer for {}", acPath);
+        spdlog::error("failed to create {} byte upload buffer for {} (hr {:#010x})", uploadSize, acPath, static_cast<uint32_t>(hr));
         stbi_image_free(image_data);
         return {};
     }
