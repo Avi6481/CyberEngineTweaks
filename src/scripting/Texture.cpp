@@ -62,7 +62,13 @@ std::shared_ptr<Texture> Texture::Load(const std::string& acPath)
     desc.Flags = D3D12_RESOURCE_FLAG_NONE;
 
     Microsoft::WRL::ComPtr<ID3D12Resource> pTexture = nullptr;
-    d3d_device->CreateCommittedResource(&props, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COPY_DEST, nullptr, IID_PPV_ARGS(&pTexture));
+    HRESULT hr = d3d_device->CreateCommittedResource(&props, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COPY_DEST, nullptr, IID_PPV_ARGS(&pTexture));
+    if (FAILED(hr))
+    {
+        spdlog::error("failed to create texture for {}", acPath);
+        stbi_image_free(image_data);
+        return {};
+    }
 
     // Create a temporary upload resource to move the data in
     UINT uploadPitch = (image_width * 4 + D3D12_TEXTURE_DATA_PITCH_ALIGNMENT - 1u) & ~(D3D12_TEXTURE_DATA_PITCH_ALIGNMENT - 1u);
@@ -84,8 +90,13 @@ std::shared_ptr<Texture> Texture::Load(const std::string& acPath)
     props.MemoryPoolPreference = D3D12_MEMORY_POOL_UNKNOWN;
 
     Microsoft::WRL::ComPtr<ID3D12Resource> uploadBuffer = nullptr;
-    HRESULT hr = d3d_device->CreateCommittedResource(&props, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&uploadBuffer));
-    IM_ASSERT(SUCCEEDED(hr));
+    hr = d3d_device->CreateCommittedResource(&props, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&uploadBuffer));
+    if (FAILED(hr))
+    {
+        spdlog::error("failed to create upload buffer for {}", acPath);
+        stbi_image_free(image_data);
+        return {};
+    }
 
     // Write pixels into the upload resource
     void* mapped = nullptr;
