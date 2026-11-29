@@ -294,10 +294,10 @@ void LuaSandbox::InitializeExtraLibsForSandbox(Sandbox& aSandbox, const sol::sta
 
         const auto path = GetLuaPath(acPath, cSBRootPath, false);
         auto texture = Texture::Load(UTF16ToUTF8(path.native()));
+        current_path(previousCurrentPath);
+
         if (!texture)
             return std::make_tuple(nullptr, make_object(stateView, fmt::format("Failed to load '{}'", acPath)));
-
-        current_path(previousCurrentPath);
 
         return std::make_tuple(texture, sol::nil);
     };
