@@ -161,12 +161,12 @@ std::shared_ptr<Texture> Texture::Load(const std::string& acPath)
     WaitForSingleObject(event, INFINITE);
 
     // Tear down our temporary command queue and release the upload resource
-    cmdList->Release();
-    cmdAlloc->Release();
-    cmdQueue->Release();
+    cmdList.Reset();
+    cmdAlloc.Reset();
+    cmdQueue.Reset();
     CloseHandle(event);
-    fence->Release();
-    uploadBuffer->Release();
+    fence.Reset();
+    uploadBuffer.Reset();
 
     // Create a shader resource view for the texture
     D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc;
